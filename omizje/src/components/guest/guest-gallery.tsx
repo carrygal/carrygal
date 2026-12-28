@@ -2,13 +2,14 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, ImageIcon, X } from "lucide-react";
+import { Camera, ImageIcon, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog as D } from "radix-ui";
 import { mediaUrl } from "@/lib/media-url";
 import { uploadImage } from "@/components/image-upload";
 import type { GuestView } from "@/server/guest";
+import { deleteOwnPhotoAction } from "@/server/actions/gallery";
 
 type Photo = NonNullable<GuestView["photos"]>[number];
 
@@ -77,6 +78,23 @@ export function GuestGallery({ photos, token, canUpload }: { photos: Photo[]; to
                 <div className="mt-3 text-center text-sm text-white/85">
                   {open.caption && <div>{open.caption}</div>}
                   {open.uploaderName && <div className="text-xs text-white/60">Dodal(a): {open.uploaderName}</div>}
+                  {open.mine && token && (
+                    <button
+                      type="button"
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs text-white hover:bg-white/20"
+                      onClick={async () => {
+                        if (!window.confirm("Izbrišem to fotografijo?")) return;
+                        const r = await deleteOwnPhotoAction(token, open.id);
+                        if (r?.ok) {
+                          toast.success(r.message);
+                          setOpen(null);
+                          router.refresh();
+                        } else if (r) toast.error(r.error);
+                      }}
+                    >
+                      <Trash2 className="size-3.5" /> Izbriši mojo fotografijo
+                    </button>
+                  )}
                 </div>
               </>
             )}

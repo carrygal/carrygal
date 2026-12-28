@@ -131,6 +131,8 @@ export function parseMoneyToCents(input: string): number | null {
   if (!s) return null;
   let normalized = s;
   if (s.includes(",")) normalized = s.replace(/\./g, "").replace(",", ".");
+  // "1.500" or "12.500.000" use dots as thousands separators (Slovenian notation).
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) normalized = s.replace(/\./g, "");
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
   return Math.round(Number(normalized) * 100);
 }

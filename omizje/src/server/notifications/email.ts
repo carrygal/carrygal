@@ -39,7 +39,7 @@ export async function sendEmail(message: EmailMessage) {
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** Minimal, client-safe HTML e-mail layout. */
-export function renderEmail({ heading, paragraphs, cta, footer }: { heading: string; paragraphs: string[]; cta?: { label: string; url: string }; footer?: string }) {
+export function renderEmail({ heading, eyebrow, paragraphs, cta, footer }: { heading: string; eyebrow?: string; paragraphs: string[]; cta?: { label: string; url: string }; footer?: string }) {
   const body = paragraphs.map((p) => `<p style="margin:0 0 14px;line-height:1.6;color:#3d3832">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
   const button = cta
     ? `<p style="margin:22px 0"><a href="${esc(cta.url)}" style="display:inline-block;background:#264637;color:#fbf9f5;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">${esc(cta.label)}</a></p>`
@@ -48,7 +48,7 @@ export function renderEmail({ heading, paragraphs, cta, footer }: { heading: str
 <div style="max-width:560px;margin:0 auto;padding:32px 20px">
 <div style="font-family:Georgia,serif;font-size:20px;color:#1d1a16;margin-bottom:18px">Omizje</div>
 <div style="background:#fff;border:1px solid #e7e1d8;border-radius:12px;padding:26px">
-<h1 style="font-family:Georgia,serif;font-weight:500;font-size:22px;margin:0 0 16px;color:#1d1a16">${esc(heading)}</h1>
+${eyebrow ? `<div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8f877c;margin-bottom:6px">${esc(eyebrow)}</div>` : ""}<h1 style="font-family:Georgia,serif;font-weight:500;font-size:22px;margin:0 0 16px;color:#1d1a16">${esc(heading)}</h1>
 ${body}${button}
 </div>
 ${footer ? `<p style="color:#8f877c;font-size:12px;margin-top:16px;line-height:1.5">${esc(footer)}</p>` : ""}
