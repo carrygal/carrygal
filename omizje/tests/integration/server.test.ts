@@ -123,6 +123,22 @@ if (!url) {
     expect(stale).toEqual({ ok: false, status: 409, revision: revision + 1 });
   });
 
+  it("counts tables, seats, claims and people per event in the overview queries", async () => {
+    const { getSeatingSummaries, getContributionSummaries } = await import("@/server/queries");
+    const plan = await ensurePlan(eventId);
+    const { doc } = await loadPlanDoc(plan.id);
+    const seats = doc.objects.flatMap((o) => o.seats).filter((s) => s.status !== "unavailable").length;
+    expect(seats).toBeGreaterThan(0);
+
+    const seating = await getSeatingSummaries([eventId, otherEventId]);
+    expect(seating.get(eventId)).toEqual({ tables: 1, seats, assigned: 2 });
+    expect(seating.get(otherEventId)).toEqual({ tables: 0, seats: 0, assigned: 0 });
+
+    // "Sladica" (2 slots, both claimed) and "Pijača" (5 slots, none claimed) from the tests above.
+    const contrib = await getContributionSummaries([eventId]);
+    expect(contrib.get(eventId)).toEqual({ items: 2, slots: 7, claimed: 2, openItems: 1 });
+  });
+
   it("rejects malformed documents and ids that belong to another event", async () => {
     const plan = await ensurePlan(eventId);
     const { doc, revision } = await loadPlanDoc(plan.id);

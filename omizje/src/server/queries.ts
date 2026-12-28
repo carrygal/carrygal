@@ -79,7 +79,7 @@ export async function getContributionSummaries(eventIds: string[]) {
     .select({
       eventId: schema.contributionItems.eventId,
       slots: schema.contributionItems.slots,
-      claimed: dsql<number>`(select count(*) from ${schema.contributionClaims} c where c.item_id = ${schema.contributionItems.id})`.mapWith(Number),
+      claimed: dsql<number>`(select count(*) from ${schema.contributionClaims} c where c.item_id = ${schema.contributionItems}.id)`.mapWith(Number),
     })
     .from(schema.contributionItems)
     .where(inArray(schema.contributionItems.eventId, eventIds));
@@ -100,9 +100,9 @@ export async function getSeatingSummaries(eventIds: string[]) {
   const rows = await db
     .select({
       eventId: schema.seatingPlans.eventId,
-      seats: dsql<number>`(select count(*) from ${schema.planSeats} s where s.plan_id = ${schema.seatingPlans.id} and s.status <> 'unavailable')`.mapWith(Number),
-      assigned: dsql<number>`(select count(*) from ${schema.seatAssignments} a where a.plan_id = ${schema.seatingPlans.id})`.mapWith(Number),
-      tables: dsql<number>`(select count(*) from ${schema.planObjects} o where o.plan_id = ${schema.seatingPlans.id} and o.kind = 'table')`.mapWith(Number),
+      seats: dsql<number>`(select count(*) from ${schema.planSeats} s where s.plan_id = ${schema.seatingPlans}.id and s.status <> 'unavailable')`.mapWith(Number),
+      assigned: dsql<number>`(select count(*) from ${schema.seatAssignments} a where a.plan_id = ${schema.seatingPlans}.id)`.mapWith(Number),
+      tables: dsql<number>`(select count(*) from ${schema.planObjects} o where o.plan_id = ${schema.seatingPlans}.id and o.kind = 'table')`.mapWith(Number),
     })
     .from(schema.seatingPlans)
     .where(inArray(schema.seatingPlans.eventId, eventIds));

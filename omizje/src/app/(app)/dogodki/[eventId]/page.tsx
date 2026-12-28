@@ -50,7 +50,7 @@ export default async function EventOverviewPage(props: PageProps<"/dogodki/[even
         status: schema.invitations.status,
         respondedAt: schema.invitations.respondedAt,
         guestMessage: schema.invitations.guestMessage,
-        people: dsql<number>`(select count(*) from ${schema.attendees} a where a.invitation_id = ${schema.invitations.id} and a.attending is distinct from false)`.mapWith(Number),
+        people: dsql<number>`(select count(*) from ${schema.attendees} a where a.invitation_id = ${schema.invitations}.id and a.attending is distinct from false)`.mapWith(Number),
       })
       .from(schema.invitations)
       .where(and(eq(schema.invitations.eventId, event.id), isNotNull(schema.invitations.respondedAt)))
