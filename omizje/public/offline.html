@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="sl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f4ef" />
+    <title>Brez povezave · Omizje</title>
+    <style>
+      :root { color-scheme: light; }
+      body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #f7f4ef; color: #1d1a16;
+        font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      main { max-width: 26rem; padding: 2rem 1.5rem; text-align: center; }
+      img { width: 48px; height: 48px; }
+      h1 { font: 500 1.6rem/1.2 Georgia, "Times New Roman", serif; margin: 1.25rem 0 .5rem; letter-spacing: -.01em; }
+      p { margin: 0 0 1.5rem; color: #5f584f; }
+      button { font: inherit; font-weight: 600; color: #fff; background: #264637; border: 0; border-radius: 8px; padding: .65rem 1.2rem; cursor: pointer; }
+      button:focus-visible { outline: 2px solid #264637; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/icon-192.png" alt="" />
+      <h1>Ni povezave z internetom</h1>
+      <p>Omizje za prikaz vabil in načrtov potrebuje povezavo. Ko bo naprava spet povezana, poskusite znova.</p>
+      <button type="button" onclick="location.reload()">Poskusi znova</button>
+    </main>
+  </body>
+</html>

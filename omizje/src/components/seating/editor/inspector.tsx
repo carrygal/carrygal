@@ -171,7 +171,7 @@ function TableFields({ obj, patch, labelRef, disabled }: { obj: PlanObject; patc
               )}
             >
               <ShapeIcon shape={s.value} />
-              {s.label.replace(" miza", "").replace("Dolga ", "")}
+              {s.short}
             </button>
           ))}
         </div>

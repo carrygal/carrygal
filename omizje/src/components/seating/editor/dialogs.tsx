@@ -144,7 +144,7 @@ export function BulkTablesDialog({ open, onOpenChange, doc, onAdd }: { open: boo
               )}
             >
               <ShapeIcon shape={s.value} />
-              {s.label.replace(" miza", "").replace("Dolga ", "")}
+              {s.short}
             </button>
           ))}
         </div>

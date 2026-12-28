@@ -1,0 +1,10 @@
+# HTTPS reverse proxy with automatic Let's Encrypt certificates.
+# Set DOMAIN in .env (e.g. DOMAIN=omizje.example.com) and point its DNS A/AAAA records to the server.
+{$DOMAIN} {
+	encode zstd gzip
+	# Images are limited to 12 MB by the app; leave room for form overhead.
+	request_body {
+		max_size 13MB
+	}
+	reverse_proxy app:3000
+}

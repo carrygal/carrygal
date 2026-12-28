@@ -16,10 +16,31 @@ function createClient() {
   });
 }
 
-export const sql = globalForDb.__omizjeSql ?? createClient();
-if (process.env.NODE_ENV !== "production") globalForDb.__omizjeSql = sql;
+// Created on first use, not at import: `next build` loads route modules without a database.
+function client() {
+  if (!globalForDb.__omizjeSql) globalForDb.__omizjeSql = createClient();
+  return globalForDb.__omizjeSql;
+}
 
-export const db = drizzle(sql, { schema, casing: undefined });
+function lazy<T extends object>(target: T, resolve: () => object): T {
+  return new Proxy(target, {
+    apply: (_t, thisArg, args) => Reflect.apply(resolve() as (...a: unknown[]) => unknown, thisArg, args),
+    get: (_t, prop) => {
+      const real = resolve() as Record<PropertyKey, unknown>;
+      const value = real[prop];
+      return typeof value === "function" ? (value as (...a: unknown[]) => unknown).bind(real) : value;
+    },
+  });
+}
+
+const createDb = () => drizzle(client(), { schema, casing: undefined });
+type DbInstance = ReturnType<typeof createDb>;
+let dbInstance: DbInstance | undefined;
+
+/** postgres.js client (tagged-template queries, LISTEN/NOTIFY). */
+export const sql: postgres.Sql = lazy((() => {}) as unknown as postgres.Sql, client);
+/** Drizzle query builder. */
+export const db: DbInstance = lazy({} as DbInstance, () => (dbInstance ??= createDb()));
 export type Db = typeof db;
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export { schema };

@@ -91,13 +91,13 @@ export const TABLE_STYLES = [
   { value: "charcoal", label: "Oglje" },
 ] as const;
 
-export const TABLE_SHAPES: { value: TableShape; label: string }[] = [
-  { value: "round", label: "Okrogla miza" },
-  { value: "square", label: "Kvadratna miza" },
-  { value: "rect", label: "Pravokotna miza" },
-  { value: "banquet", label: "Dolga banketna miza" },
-  { value: "oval", label: "Ovalna miza" },
-  { value: "halfround", label: "Polkrožna miza" },
+export const TABLE_SHAPES: { value: TableShape; label: string; short: string }[] = [
+  { value: "round", label: "Okrogla miza", short: "Okrogla" },
+  { value: "square", label: "Kvadratna miza", short: "Kvadratna" },
+  { value: "rect", label: "Pravokotna miza", short: "Pravokotna" },
+  { value: "banquet", label: "Dolga banketna miza", short: "Banketna" },
+  { value: "oval", label: "Ovalna miza", short: "Ovalna" },
+  { value: "halfround", label: "Polkrožna miza", short: "Polkrožna" },
 ];
 
 export const ELEMENT_SHAPES: { value: ElementShape; label: string; wallMounted?: boolean }[] = [
