@@ -392,8 +392,8 @@ export function NameLabels({ obj, occupants, highlight }: { obj: PlanObject; occ
         const local = rotatePoint(p.x, p.y, obj.rotation);
         const dist = CHAIR_D / 2 + 10;
         const rad = (outward * Math.PI) / 180;
-        const lx = obj.x + local.x + Math.cos(rad) * dist;
-        const ly = obj.y + local.y + Math.sin(rad) * dist;
+        const lx = Math.round((obj.x + local.x + Math.cos(rad) * dist) * 100) / 100;
+        const ly = Math.round((obj.y + local.y + Math.sin(rad) * dist) * 100) / 100;
         const norm = ((outward % 360) + 360) % 360;
         const flip = norm > 90 && norm <= 270;
         const rot = flip ? outward + 180 : outward;

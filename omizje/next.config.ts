@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
   serverExternalPackages: ["sharp", "pdfkit", "postgres", "nodemailer"],
+  // Fonts embedded in PDF exports (read from disk at runtime).
+  outputFileTracingIncludes: { "/api/events/[eventId]/export/seating": ["./assets/fonts/**"] },
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },
     agentUpgrade: false,

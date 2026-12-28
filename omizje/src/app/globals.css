@@ -120,11 +120,43 @@
   }
 }
 
+/* Printable seating plan: section toggles + paged layout */
+#print-root [data-plan="plain"],
+#print-root[data-hide-names] [data-plan="names"] {
+  display: none;
+}
+#print-root[data-hide-names] [data-plan="plain"] {
+  display: inline;
+}
+#print-root[data-hide-tables] [data-print-section="tables"],
+#print-root[data-hide-index] [data-print-section="index"] {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 14mm 12mm;
+}
+@page plan {
+  size: A4 landscape;
+  margin: 10mm 12mm;
+}
+
 @media print {
   body {
     background: white;
   }
   .no-print {
     display: none !important;
+  }
+  .print-plan {
+    page: plan;
+  }
+  .print-sheet + .print-sheet {
+    break-before: page;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

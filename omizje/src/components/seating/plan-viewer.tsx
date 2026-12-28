@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { Maximize2, Minus, Plus } from "lucide-react";
+import { LocateFixed, Maximize2, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PlanObject, Room } from "@/lib/seating/types";
 import { unionBounds } from "@/lib/seating/geometry";
@@ -15,12 +15,15 @@ export function PlanViewer({
   objects,
   occupants,
   highlight,
+  focus,
   className,
 }: {
   room: Room;
   objects: PlanObject[];
   occupants: Record<string, Occupant | undefined>;
   highlight?: Set<string>;
+  /** seats to frame on first view (e.g. the guest's own); the whole plan stays one tap away */
+  focus?: Set<string>;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -31,14 +34,30 @@ export function PlanViewer({
     return b ? { minX: Math.min(b.minX, 0), minY: Math.min(b.minY, 0), maxX: Math.max(b.maxX, room.width), maxY: Math.max(b.maxY, room.height) } : roomB;
   }, [objects, room]);
 
+  // Tables holding the focused seats, padded so the neighbourhood stays visible.
+  const focusBounds = useMemo(() => {
+    if (!focus?.size) return null;
+    const tables = objects.filter((o) => o.kind === "table" && o.seats.some((s) => focus.has(s.id)));
+    const b = unionBounds(tables);
+    if (!b) return null;
+    const pad = 250;
+    return { minX: b.minX - pad, minY: b.minY - pad, maxX: b.maxX + pad, maxY: b.maxY + pad };
+  }, [focus, objects]);
+  const initial = focusBounds ?? bounds;
+
+  const userMoved = useRef(false);
   useEffect(() => {
-    fit(bounds, 16);
+    userMoved.current = false;
+    fit(initial, 16);
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => fit(bounds, 16));
+    // Refit on resize until the guest pans or zooms themselves.
+    const ro = new ResizeObserver(() => {
+      if (!userMoved.current) fit(initial, 16);
+    });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [bounds, fit]);
+  }, [initial, fit]);
 
   const drag = useRef<{ x: number; y: number; id: number } | null>(null);
 
@@ -50,6 +69,7 @@ export function PlanViewer({
         onPointerDown={(e) => {
           if (e.pointerType === "touch" && !e.isPrimary) return;
           drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+          userMoved.current = true;
           (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
         }}
         onPointerMove={(e) => {
@@ -68,13 +88,18 @@ export function PlanViewer({
       </div>
       <div className="pointer-events-none absolute left-3 top-3 rounded-sm bg-surface/80 px-2 py-1 text-[11px] text-ink-3 backdrop-blur-sm max-sm:hidden">Ctrl + kolešček za povečavo</div>
       <div className="absolute bottom-3 right-3 flex flex-col gap-1 rounded-md border border-line bg-surface p-1 shadow-sm">
-        <Button variant="ghost" size="icon-xs" onClick={() => zoomAt(1.25)} aria-label="Povečaj">
+        {focusBounds && (
+          <Button variant="ghost" size="icon-xs" onClick={() => fit(focusBounds, 16)} aria-label="Prikaži moj sedež" title="Prikaži moj sedež">
+            <LocateFixed />
+          </Button>
+        )}
+        <Button variant="ghost" size="icon-xs" onClick={() => { userMoved.current = true; zoomAt(1.25); }} aria-label="Povečaj">
           <Plus />
         </Button>
-        <Button variant="ghost" size="icon-xs" onClick={() => zoomAt(0.8)} aria-label="Pomanjšaj">
+        <Button variant="ghost" size="icon-xs" onClick={() => { userMoved.current = true; zoomAt(0.8); }} aria-label="Pomanjšaj">
           <Minus />
         </Button>
-        <Button variant="ghost" size="icon-xs" onClick={() => fit(bounds, 16)} aria-label="Prikaži celoten načrt">
+        <Button variant="ghost" size="icon-xs" onClick={() => { userMoved.current = true; fit(bounds, 16); }} aria-label="Prikaži celoten načrt" title="Prikaži celoten načrt">
           <Maximize2 />
         </Button>
       </div>

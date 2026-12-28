@@ -76,8 +76,17 @@ function ellipsePoints(a: number, b: number, n: number, offset: number) {
   return res;
 }
 
-/** Computes every chair position of a table in table-local coordinates. */
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Computes every chair position of a table in table-local coordinates. Values are rounded to
+ * 0.01 so that the server and every browser produce identical output.
+ */
 export function computeSeatPlacements(shape: TableShape, w: number, h: number, cfg: SeatConfig): SeatPlacement[] {
+  return rawSeatPlacements(shape, w, h, cfg).map((p) => ({ ...p, x: r2(p.x), y: r2(p.y), angle: r2(((p.angle % 360) + 360) % 360) }));
+}
+
+function rawSeatPlacements(shape: TableShape, w: number, h: number, cfg: SeatConfig): SeatPlacement[] {
   const off = CHAIR_GAP + CHAIR_D / 2;
   const slots = seatSlots(shape, cfg);
   const out: SeatPlacement[] = [];
@@ -121,6 +130,12 @@ export function computeSeatPlacements(shape: TableShape, w: number, h: number, c
     out.push({ ...s, number: number++, ...p });
   }
   return out;
+}
+
+/** seatId → printed seat number (numbering follows the slot order, clockwise from the top). */
+export function seatNumbers(obj: Pick<PlanObject, "shape" | "seatConfig" | "seats">) {
+  const bySlot = new Map(seatSlots(obj.shape as TableShape, obj.seatConfig ?? {}).map((s, i) => [`${s.side}:${s.index}`, i + 1]));
+  return new Map(obj.seats.map((s) => [s.id, bySlot.get(`${s.side}:${s.index}`) ?? 0]));
 }
 
 /** Keeps seat identities stable when a table's configuration changes. */
@@ -186,7 +201,7 @@ export function rotatePoint(x: number, y: number, deg: number) {
   const r = deg * RAD;
   const c = Math.cos(r);
   const s = Math.sin(r);
-  return { x: x * c - y * s, y: x * s + y * c };
+  return { x: r2(x * c - y * s), y: r2(x * s + y * c) };
 }
 
 /** World-space position of each seat of a table. */

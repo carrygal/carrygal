@@ -5,7 +5,7 @@ import { Armchair, Search } from "lucide-react";
 import type { GuestSeatingView } from "@/server/guest";
 import { PlanViewer } from "@/components/seating/plan-viewer";
 import { Input } from "@/components/ui/input";
-import { tableDisplayName } from "@/lib/seating/geometry";
+import { seatNumbers, tableDisplayName } from "@/lib/seating/geometry";
 import { compareSl } from "@/lib/utils";
 
 export function GuestSeating({ seating }: { seating: GuestSeatingView }) {
@@ -20,14 +20,18 @@ export function GuestSeating({ seating }: { seating: GuestSeatingView }) {
     const rows: { name: string; table: string; seat: number }[] = [];
     for (const o of seating.objects) {
       if (o.kind !== "table") continue;
-      o.seats.forEach((s, i) => {
+      const nums = seatNumbers(o);
+      for (const s of o.seats) {
         const n = seating.occupants[s.id];
-        if (n) rows.push({ name: n, table: tableDisplayName(o), seat: i + 1 });
-      });
+        if (n) rows.push({ name: n, table: tableDisplayName(o), seat: nums.get(s.id) ?? 0 });
+      }
     }
     return rows.sort((a, b) => compareSl(a.name, b.name));
   }, [seating]);
-  const results = q.trim().length >= 2 ? directory.filter((r) => r.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : [];
+  const needle = fold(q.trim());
+  const results = needle.length >= 2 ? directory.filter((r) => fold(r.name).includes(needle)).slice(0, 8) : [];
+  // Only offer a search when the organizer published other guests' names too.
+  const searchable = directory.length > seating.mine.length;
 
   return (
     <div className="flex flex-col gap-4">
@@ -46,8 +50,8 @@ export function GuestSeating({ seating }: { seating: GuestSeatingView }) {
       ) : (
         <p className="text-sm text-ink-2">Sedeži še niso dodeljeni. Ko jih organizator razporedi, bo vaše mesto označeno tukaj.</p>
       )}
-      <PlanViewer room={seating.room} objects={seating.objects} occupants={occupants} highlight={highlight} className="h-[min(70vh,520px)]" />
-      {directory.length > 0 && (
+      <PlanViewer room={seating.room} objects={seating.objects} occupants={occupants} highlight={highlight} focus={highlight} className="h-[min(70vh,520px)]" />
+      {searchable && (
         <div>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
@@ -70,4 +74,9 @@ export function GuestSeating({ seating }: { seating: GuestSeatingView }) {
       )}
     </div>
   );
+}
+
+/** Case- and diacritic-insensitive matching ("ursk" finds "Urška"). */
+function fold(s: string) {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }

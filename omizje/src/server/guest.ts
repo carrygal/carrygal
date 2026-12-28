@@ -3,7 +3,7 @@ import { and, asc, desc, eq, sql as dsql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import type { Event, Invitation } from "@/lib/db/schema";
 import { todayIso } from "@/lib/format";
-import { tableDisplayName } from "@/lib/seating/geometry";
+import { seatNumbers, tableDisplayName } from "@/lib/seating/geometry";
 import type { PlanObject, Room } from "@/lib/seating/types";
 import { getAnnouncements, getContributions } from "./queries";
 import { getPlanRow, loadPlanDoc } from "./seating";
@@ -124,8 +124,7 @@ export async function loadGuestView(event: Event, invitation: Invitation | null)
           occupants[seatId] = event.seatingVisibility === "full" || isMine ? person.name : "";
           if (isMine) {
             const table = doc.objects.find((o) => o.seats.some((s) => s.id === seatId));
-            const seatIdx = table ? table.seats.findIndex((s) => s.id === seatId) : -1;
-            if (table) mine.push({ seatId, attendeeName: person.name, table: tableDisplayName(table), seatNumber: seatIdx + 1 });
+            if (table) mine.push({ seatId, attendeeName: person.name, table: tableDisplayName(table), seatNumber: seatNumbers(table).get(seatId) ?? 0 });
           }
         }
         // Seat notes are organizer-only.
